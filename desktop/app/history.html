@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com">
+<title>自動保存プレイリスト</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:#1F2B27;font-size:13px;background:#F3F1EC;height:100vh;display:flex;flex-direction:column}
+header{padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #E2DDD2;background:#FAF8F3}
+h1{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+h1 small{font-size:11px;color:#6B756F;font-weight:400}
+.row{display:flex;gap:6px}
+input{flex:1;min-width:0;height:34px;border-radius:10px;border:1px solid #DCD6CA;background:#fff;padding:0 10px;font:inherit}
+.seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:#E9E5DC}
+.seg button{border:0;background:transparent;border-radius:8px;height:28px;padding:0 10px;font:inherit;font-size:12px;font-weight:700;color:#4D5A54;cursor:pointer}
+.seg button[aria-pressed=true]{background:#2E6F62;color:#fff}
+.btn{height:34px;padding:0 12px;border-radius:10px;border:1px solid #2E6F62;background:#fff;color:#2E6F62;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+main{flex:1;overflow:auto;padding:8px}
+.item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:#fff;border:1px solid #EEE9DF;margin-bottom:6px}
+.item img{width:48px;height:48px;border-radius:8px;object-fit:cover;background:#E9E5DC;flex:none}
+.meta{flex:1;min-width:0;cursor:pointer}
+.t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a{font-size:11px;color:#6B756F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:#6B756F;cursor:pointer;font-size:15px;flex:none}
+.ic.on{color:#C2853A}
+.empty{padding:30px 16px;text-align:center;color:#6B756F;line-height:1.8}
+footer{padding:8px 14px;font-size:11px;color:#6B756F;border-top:1px solid #E2DDD2;display:flex;justify-content:space-between;align-items:center;gap:8px}
+footer button{border:0;background:transparent;color:#B5452F;font:inherit;font-size:11px;cursor:pointer}
+</style></head><body>
+<header>
+<h1>自動保存プレイリスト <small id="n"></small></h1>
+<div class="row"><input id="q" placeholder="曲名・アーティストで探す"><button class="btn" id="openYt">YouTube Music</button></div>
+<div class="seg" role="group" aria-label="表示"><button data-v="all" aria-pressed="true">すべて</button><button data-v="fav" aria-pressed="false">お気に入り</button><button data-v="most" aria-pressed="false">よく聴く</button></div>
+</header>
+<main id="list"></main>
+<div id="veil" style="display:none;position:fixed;inset:8px;border:3px dashed #2E6F62;border-radius:16px;background:rgba(255,255,255,.6);align-items:center;justify-content:center;font-weight:700;pointer-events:none">YouTube のリンクをドロップして追加</div>
+<footer><span>聴いた曲の「曲名とリンク」だけを保存。リンクをドラッグか貼り付けでも追加できます。</span><button id="clear">お気に入り以外を消す</button></footer>
+<script>
+const A = window.atelier; let all = [], view = 'all';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'たった今' : m < 60 ? m + '分前' : m < 1440 ? Math.round(m / 60) + '時間前' : Math.round(m / 1440) + '日前'; };
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  let xs = all.filter((x) => !q || (x.title + ' ' + x.artist).toLowerCase().includes(q));
+  if (view === 'fav') xs = xs.filter((x) => x.fav);
+  if (view === 'most') xs = xs.slice().sort((a, b) => (b.count || 1) - (a.count || 1));
+  $('n').textContent = all.length + '曲';
+  $('list').innerHTML = xs.length ? xs.map((x) => `<div class="item" data-id="${esc(x.id)}"><img alt="" src="https://i.ytimg.com/vi/${esc(x.id)}/default.jpg" onerror="this.style.visibility='hidden'"><div class="meta" data-act="play" title="YouTube Music で再生"><div class="t">${esc(x.title)}</div><div class="a">${esc(x.artist)}${x.artist ? '・' : ''}${ago(x.at)}${(x.count || 1) > 1 ? '・' + x.count + '回' : ''}</div></div><button class="ic ${x.fav ? 'on' : ''}" data-act="fav" aria-label="お気に入り">${x.fav ? '★' : '☆'}</button><button class="ic" data-act="del" aria-label="消す">×</button></div>`).join('')
+    : `<div class="empty">${all.length ? '見つかりませんでした' : 'まだありません。<br>「YouTube Music」を開いて曲を再生すると、<br>ここに自動で並びます。'}</div>`;
+}
+const load = async () => { all = await A.ytmList(); render(); };
+$('list').onclick = (e) => { const b = e.target.closest('[data-act]'); const it = e.target.closest('.item'); if (!b || !it) return; const id = it.dataset.id; const x = all.find((y) => y.id === id); if (b.dataset.act === 'play') A.ytmOpen(x.url); else if (b.dataset.act === 'fav') A.ytmFav(id); else A.ytmRemove(id); };
+$('q').oninput = render;
+$('openYt').onclick = () => A.ytmOpen('');
+document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', x === b)); render(); });
+$('clear').onclick = () => A.ytmClear();
+const addUrl = async (t) => { const m = String(t || '').match(/https?:\/\/[^\s"'<>]+/); if (!m) return; const ok = await A.ytmAdd(m[0]); if (!ok) alertBox('YouTube のリンクではありませんでした'); };
+const alertBox = (t) => { const f = $('n'); const o = f.textContent; f.textContent = t; setTimeout(() => { f.textContent = o; }, 1800); };
+const veil = $('veil');
+document.addEventListener('dragover', (e) => { e.preventDefault(); veil.style.display = 'flex'; });
+document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) veil.style.display = 'none'; });
+document.addEventListener('drop', (e) => { e.preventDefault(); veil.style.display = 'none'; addUrl(e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain')); });
+document.addEventListener('paste', (e) => { if (e.target === $('q')) return; addUrl(e.clipboardData.getData('text')); });
+A.onYtmChange(load); load();
+</script>
+</body></html>

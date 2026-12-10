@@ -1,0 +1,26 @@
+{
+  "name": "atelier-desktop",
+  "productName": "アトリエ",
+  "version": "0.1.0",
+  "description": "イラスト制作アトリエを最前面に固定して使えるデスクトップアプリ（Mac・Windows）",
+  "main": "app/main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.micakunin.atelier",
+    "productName": "アトリエ",
+    "artifactName": "Atelier-${version}-${os}-${arch}.${ext}",
+    "files": ["app/**/*", "package.json"],
+    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "category": "public.app-category.graphics-design", "identity": null },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64", "arm64"] }] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}

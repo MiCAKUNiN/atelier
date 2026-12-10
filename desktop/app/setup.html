@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>アトリエ：はじめの設定</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:#1F2B27;font-size:14px;
+  background-color:#F3F1EC;background-image:linear-gradient(#E9E5DC 1px,transparent 1px),linear-gradient(90deg,#E9E5DC 1px,transparent 1px);background-size:22px 22px;padding:14px;min-height:100vh}
+.frame{min-height:calc(100vh - 28px);border:10px solid #A9CFC4;border-radius:28px;background:#F3F1EC;box-shadow:inset 0 0 0 1px #CFE3DC,0 3px 0 #8FBDB0;display:flex;align-items:center;justify-content:center;padding:24px;
+  background-image:radial-gradient(#E2DDD2 1px,transparent 1.3px);background-size:16px 16px}
+.card{background:#fff;border:1px solid #E2DDD2;border-radius:18px;padding:26px 28px;max-width:540px;width:100%}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.logo i{width:32px;height:32px;border-radius:10px;background:#2E6F62;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #1F5247}
+.logo b{font-size:19px;letter-spacing:.02em}
+h1{font-size:17px;margin:0 0 4px}.sub{color:#6B756F;font-size:12px;margin:0 0 14px}
+ol{margin:0 0 16px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+ol li{display:flex;gap:10px;align-items:flex-start;line-height:1.6}
+ol li span{flex:none;width:22px;height:22px;border-radius:99px;background:#E3EFEA;color:#2E6F62;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+label{font-weight:700;font-size:13px}
+.row{display:flex;gap:8px;margin-top:6px}
+input{flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid #DCD6CA;background:#F8F6F1;padding:0 12px;font-size:14px;color:#1F2B27;font-family:inherit}
+input:focus{outline:2px solid #2E6F62;outline-offset:1px;background:#fff}
+button{height:42px;padding:0 20px;border:0;border-radius:12px;background:#2E6F62;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:0 2px 0 #1F5247}
+button:active{transform:translateY(1px);box-shadow:none}
+.msg{color:#B5452F;font-size:12px;margin-top:8px;min-height:1em}
+.tips{margin-top:14px;border-top:1px solid #EEE9DF;padding-top:14px;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:12px;color:#4D5A54;align-items:center}
+.tips b{color:#1F2B27;white-space:nowrap}
+kbd{background:#F3F1EC;border:1px solid #DDD6C8;border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:11px;font-family:inherit}
+@media (max-width:520px){body{padding:6px}.frame{border-width:6px;border-radius:18px;padding:12px}.card{padding:18px}}
+</style></head><body>
+<div class="frame"><div class="card">
+<div class="logo"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i><b>アトリエ</b></div>
+<h1>はじめの設定</h1>
+<p class="sub">ツールのページを、このアプリで開けるようにします。</p>
+<ol>
+<li><span>1</span>空のまま「開く」と、公開版（GitHub Pages）を開きます</li>
+<li><span>2</span>claude.ai のツールを使う場合は、アーティファクトのURL（https://claude.ai/artifact/…）を貼り付け</li>
+<li><span>3</span>claude.ai 版は初回にログインが出ます（かな漢字変換が使えるのはこちら）</li>
+</ol>
+<label for="u">ツールのURL</label>
+<div class="row"><input id="u" placeholder="https://micakunin.github.io/atelier/（空欄でこれを開きます）" autofocus><button id="go">開く</button></div>
+<div class="msg" id="m"></div>
+<div class="tips">
+<b>最前面に固定</b><span>メニュー「表示」、または <kbd>⌘/Ctrl</kbd>＋<kbd>Shift</kbd>＋<kbd>T</kbd>（ほかのアプリ使用中も有効）</span>
+<b>大きさ</b><span>窓の端や角をドラッグして自由に変更。小さくすると表示も合わせて変わります</span>
+<b>透明度</b><span>メニュー「表示」→「透明度」</span>
+</div>
+</div></div>
+<script>
+const u=document.getElementById('u'),m=document.getElementById('m');
+window.atelier.get().then(c=>{if(c.url)u.value=c.url});
+const go=async()=>{const r=await window.atelier.setUrl(u.value);if(!r.ok)m.textContent=r.msg};
+document.getElementById('go').onclick=go;u.onkeydown=e=>{if(e.key==='Enter')go()};
+</script>
+</body></html>
